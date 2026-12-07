@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WATER LEVEL — Underwater Lab Puzzle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD Bar (kept strictly outside/above canvas so water never covers HUD) -->
+    <header class="hud-bar" aria-label="Game Heads-Up Display">
+      <div class="hud-group hud-brand">
+        <span class="hud-badge">G0509</span>
+        <div class="hud-title-wrap">
+          <span class="hud-game-name">WATER LEVEL</span>
+          <span id="hud-level" class="hud-level-name">MAIN MENU</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill">
+          <span class="metric-label">SCORE</span>
+          <span id="hud-score" class="metric-value">0</span>
+        </div>
+        <div class="metric-pill" id="hud-timer-pill">
+          <span class="metric-label">TIME</span>
+          <span id="hud-timer" class="metric-value">--:--</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">WATER</span>
+          <span id="hud-water" class="metric-value water-val">15%</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">SWITCHES</span>
+          <span id="hud-switches" class="metric-value">0 / 1</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-sound" class="hud-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause (P)" aria-label="Pause Game">PAUSE</button>
+        <button id="btn-restart-hud" class="hud-btn hud-btn-warn" type="button" title="Restart Level (R)" aria-label="Restart Level">RESTART</button>
+      </div>
+    </header>
+
+    <!-- Main Playfield Container -->
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Water Level Game Canvas"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="overlay-menu" class="overlay active" aria-label="Main Menu">
+        <div class="modal-card menu-card">
+          <div class="lab-tag">HYDRO-MECHANICAL TEST FACILITY</div>
+          <h1 class="game-logo">WATER LEVEL</h1>
+          <p class="menu-subtitle">
+            Manipulate chamber water levels to float wooden crates, sink heavy metal blocks,
+            activate pressure switches, and unlock the lab exits.
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-item"><kbd>A</kbd> / <kbd>D</kbd> or <kbd>◀</kbd><kbd>▶</kbd><span>Move</span></div>
+            <div class="control-item"><kbd>SPACE</kbd><span>Jump / Swim</span></div>
+            <div class="control-item"><kbd>W</kbd> / <kbd>S</kbd><span>Raise / Lower Water</span></div>
+            <div class="control-item"><kbd>R</kbd> / <kbd>P</kbd><span>Restart / Pause</span></div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-play" class="btn-primary" type="button">PLAY GAME</button>
+            <div class="level-select-row">
+              <button id="btn-start-l1" class="btn-secondary" type="button">Level 1: Beginner's Chamber</button>
+              <button id="btn-start-l2" class="btn-secondary" type="button">Level 2: Shifting Flood</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay" aria-label="Paused">
+        <div class="modal-card">
+          <div class="lab-tag">CHAMBER STASIS</div>
+          <h2>GAME PAUSED</h2>
+          <p id="pause-tip">Adjust the water level carefully to balance floating crates and sunken blocks.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">RESUME</button>
+            <button id="btn-restart-pause" class="btn-secondary" type="button">RESTART LEVEL</button>
+            <button id="btn-menu-pause" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Completed Overlay -->
+      <section id="overlay-complete" class="overlay" aria-label="Level Completed">
+        <div class="modal-card">
+          <div class="lab-tag success-tag">CHAMBER CLEARED</div>
+          <h2 id="complete-title">LEVEL 1 COMPLETED</h2>
+          <div class="score-breakdown">
+            <div class="score-row"><span>Puzzle Completion</span><strong id="bd-puzzle">+0</strong></div>
+            <div class="score-row"><span>Speed Bonus</span><strong id="bd-time">+0</strong></div>
+            <div class="score-row"><span>Water Efficiency</span><strong id="bd-efficiency">+0</strong></div>
+            <div class="score-row total"><span>Total Score</span><strong id="bd-total">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn-primary" type="button">NEXT LEVEL</button>
+            <button id="btn-restart-complete" class="btn-secondary" type="button">REPLAY LEVEL</button>
+            <button id="btn-menu-complete" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay" aria-label="Game Over">
+        <div class="modal-card danger-card">
+          <div class="lab-tag danger-tag">CONTAINMENT BREACH</div>
+          <h2>GAME OVER</h2>
+          <p id="gameover-reason">You touched a deadly hazard!</p>
+          <div class="score-breakdown compact">
+            <div class="score-row total"><span>Current Score</span><strong id="go-score">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-restart-go" class="btn-primary" type="button">RESTART LEVEL</button>
+            <button id="btn-menu-go" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Screen Overlay -->
+      <section id="overlay-victory" class="overlay" aria-label="Victory">
+        <div class="modal-card victory-card">
+          <div class="lab-tag success-tag">ALL CHAMBERS MASTERED</div>
+          <h2>FACILITY VICTORY!</h2>
+          <p>You mastered buoyancy, hydraulic pressure, and timing to escape the underwater laboratory.</p>
+          <div class="score-breakdown">
+            <div class="score-row"><span>Puzzle &amp; Switch Points</span><strong id="vic-puzzle">+0</strong></div>
+            <div class="score-row"><span>Speed Bonus</span><strong id="vic-time">+0</strong></div>
+            <div class="score-row"><span>Water Efficiency</span><strong id="vic-efficiency">+0</strong></div>
+            <div class="score-row total"><span>FINAL SCORE</span><strong id="vic-total">0</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-play-again" class="btn-primary" type="button">PLAY AGAIN</button>
+            <button id="btn-menu-victory" class="btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Dock (Water Pump Controls + Mobile Movement Controls) -->
+    <footer class="controls-dock" aria-label="Water and Movement Controls">
+      <div class="touch-move-group">
+        <button id="touch-left" class="ctrl-btn move-btn" type="button" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="ctrl-btn move-btn" type="button" aria-label="Move Right">▶</button>
+        <button id="touch-jump" class="ctrl-btn jump-btn" type="button" aria-label="Jump or Swim">JUMP</button>
+      </div>
+
+      <div class="water-meter-dock">
+        <div class="water-meter-label">
+          <span>CHAMBER WATER LEVEL</span>
+          <strong id="dock-water-pct">15%</strong>
+        </div>
+        <div class="water-meter-track">
+          <div id="dock-water-fill" class="water-meter-fill" style="width: 15%"></div>
+        </div>
+      </div>
+
+      <div class="water-btn-group">
+        <button id="btn-raise-water" class="ctrl-btn water-btn raise-btn" type="button">
+          <span class="btn-icon">▲</span>
+          <span>RAISE WATER</span>
+          <kbd>W</kbd>
+        </button>
+        <button id="btn-lower-water" class="ctrl-btn water-btn lower-btn" type="button">
+          <span class="btn-icon">▼</span>
+          <span>LOWER WATER</span>
+          <kbd>S</kbd>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script defer src="game.js"></script>
+</body>
+</html>
